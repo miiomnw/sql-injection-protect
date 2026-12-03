@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WAF-SENTINEL-X // Site Configuration</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { mono: ['"JetBrains Mono"', 'monospace'], sans: ['Inter', 'sans-serif'] },
+                    colors: { soc: { bg: '#05070a', panel: '#090d14', border: '#162032' } }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #05070a; color: #94a3b8; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .grid-cyber {
+            background-image: linear-gradient(to right, rgba(30, 41, 59, 0.15) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(30, 41, 59, 0.15) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+    </style>
+</head>
+<body class="min-h-screen grid-cyber flex flex-col text-xs antialiased">
+
+    <!-- Top Command Strip -->
+    <header class="bg-soc-panel border-b border-soc-border px-6 py-2.5 flex items-center justify-between sticky top-0 z-50">
+        <div class="flex items-center space-x-4">
+            <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-terminal text-cyan-400 text-sm"></i>
+                <span class="font-mono text-slate-100 font-bold tracking-wider uppercase text-sm">WAF-SENTINEL-X</span>
+                <span class="bg-amber-950/80 text-amber-400 border border-amber-800/80 px-1.5 py-0.5 rounded text-[10px] font-mono">CONFIG-CONSOLE</span>
+            </div>
+            <div class="h-4 w-px bg-soc-border"></div>
+            <nav class="flex items-center space-x-2 font-mono text-[11px]">
+                <a href="/dashboard" class="px-2.5 py-1 rounded text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition">
+                    <i class="fa-solid fa-chart-line mr-1"></i>SIEM DASHBOARD
+                </a>
+                <a href="/configure" class="px-2.5 py-1 rounded bg-cyan-950/70 text-cyan-300 border border-cyan-800/70 font-semibold">
+                    <i class="fa-solid fa-sliders mr-1"></i>CONFIGURE SITES
+                </a>
+            </nav>
+        </div>
+
+        <div class="font-mono text-[11px] text-slate-400">
+            INSPECT ENDPOINT: <span class="text-emerald-400 font-semibold">http://127.0.0.1:8000/api/inspect</span>
+        </div>
+    </header>
+
+    <main class="flex-1 p-6 space-y-6 max-w-[1400px] w-full mx-auto">
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left 5 Columns: Register New Protected Website -->
+            <section class="lg:col-span-5 bg-soc-panel border border-soc-border rounded p-5 space-y-4">
+                <div class="border-b border-soc-border pb-3 flex items-center justify-between">
+                    <div class="flex items-center space-x-2 font-mono text-xs uppercase tracking-wider text-slate-200 font-bold">
+                        <i class="fa-solid fa-plus-circle text-cyan-400"></i>
+                        <span>REGISTER PROTECTED WEBSITE</span>
+                    </div>
+                </div>
+
+                <form id="register-form" class="space-y-4 font-mono">
+                    <div>
+                        <label class="block text-[10px] text-slate-400 uppercase mb-1">Site Identifier (Slug)</label>
+                        <input id="site-id" type="text" required placeholder="e.g., billing-api"
+                               class="w-full bg-black/60 border border-soc-border rounded px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-cyan-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] text-slate-400 uppercase mb-1">Display Name</label>
+                        <input id="site-name" type="text" required placeholder="e.g., Customer Billing Portal"
+                               class="w-full bg-black/60 border border-soc-border rounded px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-cyan-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] text-slate-400 uppercase mb-1">Target Website URL</label>
+                        <input id="target-url" type="url" required placeholder="e.g., http://127.0.0.1:5002"
+                               class="w-full bg-black/60 border border-soc-border rounded px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-cyan-500">
+                    </div>
+
+                    <button type="submit" class="w-full bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold py-2.5 rounded text-xs uppercase tracking-wider transition">
+                        Generate API Endpoint & Key
+                    </button>
+                </form>
+
+                <div id="form-feedback" class="hidden p-3 rounded font-mono text-[11px]"></div>
+            </section>
+
+            <!-- Right 7 Columns: Integration Snippet Inspector -->
+            <section class="lg:col-span-7 bg-soc-panel border border-soc-border rounded p-5 flex flex-col justify-between space-y-4">
+                <div>
+                    <div class="border-b border-soc-border pb-3 flex items-center justify-between">
+                        <div class="flex items-center space-x-2 font-mono text-xs uppercase tracking-wider text-slate-200 font-bold">
+                            <i class="fa-solid fa-code text-emerald-400"></i>
+                            <span>CLIENT INTEGRATION PAYLOAD & MIDDLEWARE</span>
+                        </div>
+                        <button onclick="copySnippet()" class="bg-soc-border hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded font-mono text-[10px] transition">
+                            <i class="fa-regular fa-copy mr-1"></i>COPY SNIPPET
+                        </button>
+                    </div>
+
+                    <p class="text-slate-400 mt-3 text-[11px]">
+                        Select any registered website below to view its generated <code class="text-cyan-300">WAF_INSPECT_URL</code>, <code class="text-cyan-300">SITE_ID</code>, and <code class="text-cyan-300">API_KEY</code> configuration:
+                    </p>
+
+                    <pre id="code-snippet" class="mt-3 bg-black/80 border border-soc-border rounded p-4 font-mono text-[11px] text-emerald-300 overflow-x-auto leading-relaxed"># Select or register a website to generate integration credentials...</pre>
+                </div>
+
+                <div class="border-t border-soc-border pt-3 flex items-center justify-between font-mono text-[10px] text-slate-500">
+                    <span>AUTH HEADER / BODY KEYS: site_id, api_key, client_ip, endpoint, payload</span>
+                    <span class="text-cyan-400">POST /api/inspect</span>
+                </div>
+            </section>
+        </div>
+
+        <!-- Registered Websites Table -->
+        <section class="bg-soc-panel border border-soc-border rounded flex flex-col">
+            <div class="px-5 py-3 border-b border-soc-border flex items-center justify-between bg-black/30">
+                <div class="flex items-center space-x-2 font-mono text-xs text-slate-200 font-bold uppercase tracking-wider">
+                    <i class="fa-solid fa-server text-cyan-400"></i>
+                    <span>ACTIVE PROTECTED WEBSITES & API CREDENTIALS</span>
+                </div>
+                <span id="site-count" class="bg-soc-border text-cyan-300 text-[10px] font-mono px-2 py-0.5 rounded font-semibold">0 SITES</span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left font-mono border-collapse text-[11px]">
+                    <thead class="bg-[#0b101a] text-slate-400 uppercase text-[10px] tracking-wider border-b border-soc-border">
+                        <tr>
+                            <th class="py-2.5 px-4">SITE ID</th>
+                            <th class="py-2.5 px-4">APPLICATION NAME</th>
+                            <th class="py-2.5 px-4">TARGET URL</th>
+                            <th class="py-2.5 px-4">API ENDPOINT</th>
+                            <th class="py-2.5 px-4">GENERATED API KEY</th>
+                            <th class="py-2.5 px-4 text-right">ACTIONS</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sites-table-body" class="divide-y divide-soc-border/60 text-slate-300">
+                        <tr>
+                            <td colspan="6" class="py-6 text-center text-slate-600">Loading registered sites...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const API_BASE = "http://127.0.0.1:8000";
+        let sitesCache = [];
+
+        function showSnippet(site) {
+            const snippet = `# Configuration for ${site.site_name} (${site.target_url})
+WAF_INSPECT_URL = "${API_BASE}/api/inspect"
+SITE_ID = "${site.site_id}"
+API_KEY = "${site.api_key}"
+
+# JSON Payload sent by ${site.target_url} middleware:
+{
+    "site_id": "${site.site_id}",
+    "api_key": "${site.api_key}",
+    "client_ip": "127.0.0.1",
+    "endpoint": "/login",
+    "payload": "<query_and_body_buffer>"
+}`;
+            document.getElementById('code-snippet').textContent = snippet;
+        }
+
+        function copySnippet() {
+            const text = document.getElementById('code-snippet').textContent;
+            navigator.clipboard.writeText(text);
+            alert("Integration configuration copied to clipboard.");
+        }
+
+        async function loadSites() {
+            try {
+                const res = await fetch(`${API_BASE}/api/sites`);
+                sitesCache = await res.json();
+                document.getElementById('site-count').innerText = `${sitesCache.length} SITES`;
+
+                const tbody = document.getElementById('sites-table-body');
+                if (sitesCache.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-600">No websites registered yet.</td></tr>`;
+                    return;
+                }
+
+                showSnippet(sitesCache[0]);
+
+                tbody.innerHTML = sitesCache.map((site, idx) => `
+                    <tr class="hover:bg-slate-800/30 transition">
+                        <td class="py-3 px-4 font-bold text-cyan-400">${site.site_id}</td>
+                        <td class="py-3 px-4 text-slate-200">${site.site_name}</td>
+                        <td class="py-3 px-4 text-emerald-400">${site.target_url}</td>
+                        <td class="py-3 px-4 text-slate-400">${API_BASE}/api/inspect</td>
+                        <td class="py-3 px-4">
+                            <code class="bg-black/70 border border-soc-border px-2 py-1 rounded text-amber-300 select-all">${site.api_key}</code>
+                        </td>
+                        <td class="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
+                            <button onclick='showSnippet(sitesCache[${idx}])' class="bg-cyan-950/70 hover:bg-cyan-900 text-cyan-300 border border-cyan-800/70 px-2 py-1 rounded text-[10px]">
+                                VIEW CONFIG
+                            </button>
+                            <button onclick="rotateKey('${site.site_id}')" class="bg-amber-950/60 hover:bg-amber-900/60 text-amber-300 border border-amber-800/60 px-2 py-1 rounded text-[10px]">
+                                ROTATE KEY
+                            </button>
+                            <button onclick="deleteSite('${site.site_id}')" class="bg-red-950/60 hover:bg-red-900/60 text-red-400 border border-red-800/60 px-2 py-1 rounded text-[10px]">
+                                REMOVE
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                console.error("Failed to load sites:", err);
+            }
+        }
+
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const feedback = document.getElementById('form-feedback');
+            const payload = {
+                site_id: document.getElementById('site-id').value,
+                site_name: document.getElementById('site-name').value,
+                target_url: document.getElementById('target-url').value
+            };
+
+            const res = await fetch(`${API_BASE}/api/sites`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+
+            feedback.classList.remove('hidden');
+            if (res.ok) {
+                feedback.className = "p-3 rounded font-mono text-[11px] bg-emerald-950/60 border border-emerald-800 text-emerald-300";
+                feedback.textContent = `Registered '${data.site_id}' with API Key: ${data.api_key}`;
+                document.getElementById('register-form').reset();
+                await loadSites();
+                showSnippet(data);
+            } else {
+                feedback.className = "p-3 rounded font-mono text-[11px] bg-red-950/60 border border-red-800 text-red-300";
+                feedback.textContent = data.error || "Registration failed.";
+            }
+        });
+
+        async function rotateKey(siteId) {
+            if (!confirm(`Generate a new API key for '${siteId}'? The old key will immediately stop working.`)) return;
+            await fetch(`${API_BASE}/api/sites/${siteId}/rotate-key`, { method: 'POST' });
+            loadSites();
+        }
+
+        async function deleteSite(siteId) {
+            if (!confirm(`Remove '${siteId}' from protected websites?`)) return;
+            await fetch(`${API_BASE}/api/sites/${siteId}`, { method: 'DELETE' });
+            loadSites();
+        }
+
+        window.addEventListener('DOMContentLoaded', loadSites);
+    </script>
+</body>
+</html>

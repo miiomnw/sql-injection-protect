@@ -52,7 +52,7 @@
 <body class="min-h-screen grid-cyber flex flex-col text-xs antialiased">
 
     <!-- Top Command Strip -->
-    <header class="bg-soc-panel border-b border-soc-border px-6 py-2.5 flex items-center justify-between sticky top-0 z-50">
+    <header class="bg-soc-panel border-b border-soc-border px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-50">
         <div class="flex items-center space-x-4">
             <div class="flex items-center space-x-2">
                 <i class="fa-solid fa-terminal text-cyan-400 text-sm"></i>
@@ -60,12 +60,21 @@
                 <span class="bg-cyan-950/80 text-cyan-400 border border-cyan-800/80 px-1.5 py-0.5 rounded text-[10px] font-mono">SOC-TIER-1</span>
             </div>
             <div class="h-4 w-px bg-soc-border"></div>
-            <div class="flex items-center space-x-2 font-mono text-[11px] text-slate-400">
+            <nav class="flex items-center space-x-2 font-mono text-[11px]">
+                <a href="/dashboard" class="px-2.5 py-1 rounded bg-cyan-950/70 text-cyan-300 border border-cyan-800/70 font-semibold">
+                    <i class="fa-solid fa-chart-line mr-1"></i>SIEM DASHBOARD
+                </a>
+                <a href="/configure" class="px-2.5 py-1 rounded text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition">
+                    <i class="fa-solid fa-sliders mr-1"></i>CONFIGURE SITES
+                </a>
+            </nav>
+            <div class="hidden xl:h-4 xl:w-px xl:bg-soc-border xl:block"></div>
+            <div class="hidden xl:flex items-center space-x-2 font-mono text-[11px] text-slate-400">
                 <span>INSPECTOR:</span>
-                <span class="text-cyan-300">Combination of Machine Learning and Hybrid Heuristics</span>
+                <span class="text-cyan-300">ML + Hybrid Heuristics</span>
                 <span class="text-slate-600">|</span>
                 <span>ORIGIN TRACKING:</span>
-                <span class="text-purple-400 uppercase font-semibold">TOR & ANONYMITY SYNCED</span>
+                <span class="text-purple-400 uppercase font-semibold">TOR SYNCED</span>
             </div>
         </div>
 
@@ -78,7 +87,7 @@
                 <span class="text-emerald-400 tracking-wide font-semibold">FEED ACTIVE</span>
             </div>
             <div class="text-slate-500">|</div>
-            <div id="sys-clock" class="text-slate-300 tracking-wider">--:--:-- UTC</div>
+            <div id="sys-clock" class="text-slate-300 tracking-wider">--:--:-- MMT</div>
         </div>
     </header>
 
@@ -116,7 +125,7 @@
                     <div id="stat-total" class="font-mono text-3xl font-extrabold text-slate-100">0</div>
                     <div class="mt-2 text-[10px] text-slate-400 flex items-center justify-between pt-2 border-t border-soc-border/60 font-mono">
                         <span>POLICY: ACTIVE DROP</span>
-                        <span class="text-cyan-400">PROXY MODE</span>
+                        <span class="text-cyan-400">MULTI-SITE API</span>
                     </div>
                 </div>
             </div>
@@ -192,23 +201,58 @@
         <section class="bg-soc-panel border border-soc-border rounded flex flex-col">
             <!-- Console Filter Bar -->
             <div class="px-5 py-3 border-b border-soc-border flex flex-wrap items-center justify-between gap-3 bg-black/30">
-                <div class="flex items-center space-x-3">
-                    <i class="fa-solid fa-shield-cat text-cyan-400 text-sm"></i>
-                    <span class="font-mono text-xs text-slate-200 font-bold uppercase tracking-wider">LIVE EVENT STREAM (SIEM LOGS)</span>
-                    <span id="log-count" class="bg-soc-border text-cyan-300 text-[10px] font-mono px-2 py-0.5 rounded font-semibold">0 EVENTS</span>
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="flex items-center space-x-2.5">
+                        <i class="fa-solid fa-shield-cat text-cyan-400 text-sm"></i>
+                        <span class="font-mono text-xs text-slate-200 font-bold uppercase tracking-wider">LIVE EVENT STREAM (SIEM LOGS)</span>
+                        <span id="log-count" class="bg-soc-border text-cyan-300 text-[10px] font-mono px-2 py-0.5 rounded font-semibold">0 EVENTS</span>
+                    </div>
+
+                    <!-- Quick Disposition Toggle: ALL / BLOCKED / ALLOWED -->
+                    <div id="disposition-toggle" class="inline-flex rounded border border-soc-border bg-black/60 p-0.5 font-mono text-[10px]" role="group" aria-label="Filter by disposition">
+                        <button type="button" data-status="ALL" onclick="setDispositionFilter('ALL')"
+                                class="disp-btn px-2.5 py-1 rounded font-bold bg-cyan-950/90 text-cyan-300 border border-cyan-700/70 transition">
+                            ALL
+                        </button>
+                        <button type="button" data-status="BLOCKED" onclick="setDispositionFilter('BLOCKED')"
+                                class="disp-btn px-2.5 py-1 rounded font-semibold text-slate-400 hover:text-red-300 border border-transparent transition">
+                            BLOCKED
+                        </button>
+                        <button type="button" data-status="ALLOWED" onclick="setDispositionFilter('ALLOWED')"
+                                class="disp-btn px-2.5 py-1 rounded font-semibold text-slate-400 hover:text-emerald-300 border border-transparent transition">
+                            ALLOWED
+                        </button>
+                    </div>
                 </div>
 
-                <div class="flex items-center space-x-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="site-filter" onchange="fetchAllData()"
+                            class="bg-black/60 border border-soc-border rounded px-2.5 py-1.5 text-[11px] font-mono text-cyan-300 focus:outline-none focus:border-cyan-500">
+                        <option value="all">ALL SITES</option>
+                    </select>
+
                     <div class="relative">
                         <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-500 text-[10px]"></i>
-                        <input id="search-filter" type="text" oninput="filterLogs()" placeholder="FILTER IP / TAG / PAYLOAD..." 
-                               class="bg-black/60 border border-soc-border rounded pl-8 pr-3 py-1.5 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-cyan-500 w-60 placeholder-slate-600">
+                        <input id="search-filter" type="text" oninput="filterLogs()" placeholder="FILTER SITE / IP / PAYLOAD..." 
+                               class="bg-black/60 border border-soc-border rounded pl-8 pr-3 py-1.5 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-cyan-500 w-56 placeholder-slate-600">
                     </div>
-                    <button onclick="fetchAllData()" class="bg-soc-border hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded font-mono text-[11px] flex items-center space-x-1.5 transition">
+
+                    <label class="flex items-center space-x-1.5 text-[10px] font-mono text-slate-400 cursor-pointer select-none px-1.5">
+                        <input id="hide-noise-endpoints" type="checkbox" checked onchange="filterLogs()" class="accent-cyan-500">
+                        <span>HIDE NOISE</span>
+                    </label>
+
+                    <button id="toggle-poll-btn" type="button" onclick="toggleAutoPoll()" class="bg-soc-border hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded font-mono text-[11px] flex items-center space-x-1.5 transition">
+                        <i class="fa-solid fa-pause"></i>
+                        <span>PAUSE</span>
+                    </button>
+
+                    <button type="button" onclick="fetchAllData()" class="bg-soc-border hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded font-mono text-[11px] flex items-center space-x-1.5 transition">
                         <i class="fa-solid fa-arrows-rotate"></i>
                         <span>POLL</span>
                     </button>
-                    <button onclick="clearAllLogs()" class="bg-red-950/40 hover:bg-red-900/60 border border-red-800/60 text-red-400 px-3 py-1.5 rounded font-mono text-[11px] flex items-center space-x-1.5 transition">
+
+                    <button type="button" onclick="clearAllLogs()" class="bg-red-950/40 hover:bg-red-900/60 border border-red-800/60 text-red-400 px-3 py-1.5 rounded font-mono text-[11px] flex items-center space-x-1.5 transition">
                         <i class="fa-solid fa-trash-can"></i>
                         <span>PURGE LOGS</span>
                     </button>
@@ -220,18 +264,19 @@
                 <table class="w-full text-left font-mono border-collapse text-[11px]">
                     <thead class="bg-[#0b101a] text-slate-400 uppercase text-[10px] tracking-wider border-b border-soc-border select-none">
                         <tr>
-                            <th class="py-2.5 px-4 w-44">TIMESTAMP (UTC)</th>
+                            <th class="py-2.5 px-4 w-40">TIMESTAMP (MMT)</th>
+                            <th class="py-2.5 px-4 w-32">SITE ID</th>
                             <th class="py-2.5 px-4 w-52">SOURCE IP & CLASSIFICATION</th>
                             <th class="py-2.5 px-4 w-28">SEVERITY</th>
-                            <th class="py-2.5 px-4 w-40">TARGET ENDPOINT</th>
+                            <th class="py-2.5 px-4 w-36">TARGET ENDPOINT</th>
                             <th class="py-2.5 px-4">DECODED PAYLOAD BUFFER</th>
-                            <th class="py-2.5 px-4 w-28">CONFIDENCE</th>
+                            <th class="py-2.5 px-4 w-24">CONFIDENCE</th>
                             <th class="py-2.5 px-4 w-28 text-right">DISPOSITION</th>
                         </tr>
                     </thead>
                     <tbody id="logs-table-body" class="divide-y divide-soc-border/60 text-slate-300">
                         <tr>
-                            <td colspan="7" class="py-8 text-center text-slate-600 font-mono tracking-widest uppercase">
+                            <td colspan="8" class="py-8 text-center text-slate-600 font-mono tracking-widest uppercase">
                                 [ ACQUIRING REAL-TIME SENSOR FEED... ]
                             </td>
                         </tr>
@@ -243,28 +288,83 @@
     </main>
 
     <footer class="bg-soc-panel border-t border-soc-border px-6 py-2 flex items-center justify-between text-[10px] font-mono text-slate-500">
-        <div>SOC STATION: NODE-LOCAL-01 // ANONYMITY TRACKER ACTIVE</div>
+        <div>SOC STATION: NODE-LOCAL-01 // MULTI-TENANT INSPECTION ACTIVE</div>
         <div>CLASSIFICATION: TLP:AMBER // STRICT INTERNAL AUDIT</div>
     </footer>
 
     <script>
         const API_BASE = "http://127.0.0.1:8000";
+        const HIDDEN_ENDPOINTS = ["/", "/favicon.ico", "/products"];
+
         let trendChartInstance = null;
         let ratioChartInstance = null;
         let rawLogsCache = [];
+        let activeDisposition = "ALL";
+        let lastLogsSignature = "";
+        let autoPollEnabled = true;
+
+        function setDispositionFilter(status) {
+            activeDisposition = status;
+
+            document.querySelectorAll('.disp-btn').forEach(btn => {
+                const btnStatus = btn.getAttribute('data-status');
+                btn.className = "disp-btn px-2.5 py-1 rounded font-mono text-[10px] transition border ";
+
+                if (btnStatus !== activeDisposition) {
+                    btn.className += "font-semibold text-slate-400 hover:text-slate-200 border-transparent";
+                } else if (btnStatus === "BLOCKED") {
+                    btn.className += "font-bold bg-red-950/90 text-red-300 border-red-700/80";
+                } else if (btnStatus === "ALLOWED") {
+                    btn.className += "font-bold bg-emerald-950/90 text-emerald-300 border-emerald-700/80";
+                } else {
+                    btn.className += "font-bold bg-cyan-950/90 text-cyan-300 border-cyan-700/80";
+                }
+            });
+
+            filterLogs();
+        }
+
+        function toggleAutoPoll() {
+            autoPollEnabled = !autoPollEnabled;
+            const btn = document.getElementById('toggle-poll-btn');
+            if (btn) {
+                btn.innerHTML = autoPollEnabled
+                    ? `<i class="fa-solid fa-pause"></i><span>PAUSE</span>`
+                    : `<i class="fa-solid fa-play"></i><span>RESUME</span>`;
+            }
+        }
+
+        function getSelectedSite() {
+            const select = document.getElementById('site-filter');
+            return select ? select.value : 'all';
+        }
+
+        async function populateSiteDropdown() {
+            try {
+                const res = await fetch(`${API_BASE}/api/sites`);
+                if (!res.ok) return;
+                const sites = await res.json();
+                const select = document.getElementById('site-filter');
+                const current = select.value || 'all';
+
+                select.innerHTML = `<option value="all">ALL SITES (${sites.length})</option>` +
+                    sites.map(s => `<option value="${s.site_id}">${s.site_id}</option>`).join('');
+
+                if ([...select.options].some(o => o.value === current)) {
+                    select.value = current;
+                }
+            } catch (err) {
+                console.error("Site dropdown sync error:", err);
+            }
+        }
 
         function updateClock() {
-    const now = new Date();
-    
-    // Convert the current time to Myanmar Time (UTC + 6.5 hours)
-    const myanmarOffset = 6.5 * 60 * 60 * 1000; 
-    const myanmarTime = new Date(now.getTime() + myanmarOffset);
-    
-    // Format the string and append MMT
-    const clockString = myanmarTime.toISOString().replace('T', ' ').substring(0, 19) + ' MMT';
-    
-    document.getElementById('sys-clock').innerText = clockString;
-}
+            const now = new Date();
+            const myanmarOffset = 6.5 * 60 * 60 * 1000;
+            const myanmarTime = new Date(now.getTime() + myanmarOffset);
+            const clockString = myanmarTime.toISOString().replace('T', ' ').substring(0, 19) + ' MMT';
+            document.getElementById('sys-clock').innerText = clockString;
+        }
         setInterval(updateClock, 1000);
         updateClock();
 
@@ -343,10 +443,16 @@
 
         async function updateHealth() {
             try {
-                const res = await fetch(`${API_BASE}/api/dashboard/target-health`);
+                const siteId = getSelectedSite();
+                const query = siteId !== 'all' ? `?site_id=${encodeURIComponent(siteId)}` : '';
+                const res = await fetch(`${API_BASE}/api/dashboard/target-health${query}`);
                 const data = await res.json();
-                document.getElementById('target-url').innerText = data.target_url;
-                
+
+                document.getElementById('target-url').innerText =
+                    siteId === 'all' && Array.isArray(data.sites) && data.sites.length > 1
+                        ? `${data.sites.length} Registered Sites (${data.target_url})`
+                        : data.target_url;
+
                 const statusBadge = document.getElementById('target-status');
                 if (data.status === 'ONLINE') {
                     statusBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-emerald-950/80 text-emerald-400 border border-emerald-800/80";
@@ -363,7 +469,9 @@
 
         async function updateCharts() {
             try {
-                const res = await fetch(`${API_BASE}/api/dashboard/chart-data`);
+                const siteId = getSelectedSite();
+                const query = siteId !== 'all' ? `?site_id=${encodeURIComponent(siteId)}` : '';
+                const res = await fetch(`${API_BASE}/api/dashboard/chart-data${query}`);
                 const chartData = await res.json();
                 
                 if (trendChartInstance && chartData.labels) {
@@ -390,12 +498,26 @@
             }
         }
 
-        function renderLogs(logs) {
+        function getSiteBadge(siteId) {
+            const label = siteId || 'default';
+            return `<span class="inline-block bg-indigo-950/80 text-indigo-300 border border-indigo-800/70 px-1.5 py-0.5 rounded text-[9px] font-bold">${label}</span>`;
+        }
+
+        function renderLogs(logs, force = false) {
+            const signature = `${activeDisposition}::` + logs.map(l => `${l.id}:${l.status}`).join("|");
+            if (!force && signature === lastLogsSignature) {
+                return;
+            }
+            lastLogsSignature = signature;
+
             const tbody = document.getElementById('logs-table-body');
             document.getElementById('log-count').innerText = `${logs.length} EVENTS`;
 
             if (logs.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-600 font-mono tracking-widest">[ NO INCIDENT LOGS DETECTED ]</td></tr>`;
+                const emptyLabel = activeDisposition === "ALL"
+                    ? "[ NO INCIDENT LOGS DETECTED ]"
+                    : `[ NO ${activeDisposition} EVENTS MATCH CURRENT FILTER ]`;
+                tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-600 font-mono tracking-widest">${emptyLabel}</td></tr>`;
                 return;
             }
 
@@ -412,6 +534,7 @@
                 return `
                     <tr class="transition-colors ${rowClass}">
                         <td class="py-2.5 px-4 text-slate-400 whitespace-nowrap">${log.timestamp}</td>
+                        <td class="py-2.5 px-4 whitespace-nowrap">${getSiteBadge(log.site_id)}</td>
                         <td class="py-2.5 px-4 text-slate-200 font-medium whitespace-nowrap">
                             <span class="text-cyan-300 font-bold">${log.client_ip}</span>
                             ${getIpBadge(log.ip_type)}
@@ -427,24 +550,35 @@
         }
 
         function filterLogs() {
-            const query = document.getElementById('search-filter').value.toLowerCase();
-            if (!query) {
-                renderLogs(rawLogsCache);
-                return;
-            }
-            const filtered = rawLogsCache.filter(l => 
-                (l.client_ip && l.client_ip.toLowerCase().includes(query)) || 
-                (l.ip_type && l.ip_type.toLowerCase().includes(query)) ||
-                (l.payload && l.payload.toLowerCase().includes(query)) ||
-                (l.endpoint && l.endpoint.toLowerCase().includes(query))
-            );
-            renderLogs(filtered);
+            const query = document.getElementById('search-filter').value.toLowerCase().trim();
+            const hideNoise = document.getElementById('hide-noise-endpoints')?.checked ?? true;
+
+            const filtered = rawLogsCache.filter(l => {
+                if (activeDisposition !== "ALL" && l.status !== activeDisposition) {
+                    return false;
+                }
+                if (hideNoise && l.status === 'ALLOWED' && HIDDEN_ENDPOINTS.includes(l.endpoint)) {
+                    return false;
+                }
+                if (!query) return true;
+                return (
+                    (l.site_id && l.site_id.toLowerCase().includes(query)) ||
+                    (l.client_ip && l.client_ip.toLowerCase().includes(query)) ||
+                    (l.ip_type && l.ip_type.toLowerCase().includes(query)) ||
+                    (l.payload && l.payload.toLowerCase().includes(query)) ||
+                    (l.endpoint && l.endpoint.toLowerCase().includes(query))
+                );
+            });
+
+            renderLogs(filtered, true);
         }
 
         async function fetchLogsAndStats() {
             try {
-                // Fetch Stats
-                const statsRes = await fetch(`${API_BASE}/api/dashboard/stats`);
+                const siteId = getSelectedSite();
+                const query = siteId !== 'all' ? `?site_id=${encodeURIComponent(siteId)}` : '';
+
+                const statsRes = await fetch(`${API_BASE}/api/dashboard/stats${query}`);
                 const stats = await statsRes.json();
                 document.getElementById('stat-total').innerText = stats.total_requests;
                 document.getElementById('stat-blocked').innerText = stats.blocked_attacks;
@@ -455,8 +589,7 @@
                     ratioChartInstance.update();
                 }
 
-                // Fetch Logs
-                const logsRes = await fetch(`${API_BASE}/api/dashboard/logs`);
+                const logsRes = await fetch(`${API_BASE}/api/dashboard/logs${query}`);
                 rawLogsCache = await logsRes.json();
                 filterLogs();
 
@@ -466,11 +599,14 @@
         }
 
         async function clearAllLogs() {
-            if (!confirm("[SECURITY CONFIRMATION]\nPurge all forensic telemetry and event history?")) {
+            const siteId = getSelectedSite();
+            const scopeLabel = siteId !== 'all' ? `logs for site '${siteId}'` : 'ALL forensic telemetry and event history';
+            if (!confirm(`[SECURITY CONFIRMATION]\nPurge ${scopeLabel}?`)) {
                 return;
             }
             try {
-                const res = await fetch(`${API_BASE}/api/dashboard/clear-logs`, { method: 'POST' });
+                const query = siteId !== 'all' ? `?site_id=${encodeURIComponent(siteId)}` : '';
+                const res = await fetch(`${API_BASE}/api/dashboard/clear-logs${query}`, { method: 'POST' });
                 const data = await res.json();
                 if (data.status === 'success') {
                     fetchAllData();
@@ -481,6 +617,7 @@
         }
 
         function fetchAllData() {
+            populateSiteDropdown();
             updateHealth();
             fetchLogsAndStats();
             updateCharts();
@@ -489,7 +626,11 @@
         window.addEventListener('DOMContentLoaded', () => {
             initCharts();
             fetchAllData();
-            setInterval(fetchAllData, 3000);
+            setInterval(() => {
+                if (autoPollEnabled) {
+                    fetchAllData();
+                }
+            }, 3000);
         });
     </script>
 </body>
